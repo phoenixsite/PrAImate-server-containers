@@ -1,0 +1,6 @@
+[Unit]
+Description=Pod rootless de PrAImate y cloudflared
+
+[Pod]
+PodName=praimate
+UserNS=keep-id:uid=10001,gid=10001

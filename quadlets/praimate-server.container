@@ -1,0 +1,19 @@
+[Unit]
+Description=PrAImate Server
+
+[Container]
+Image=localhost/praimate-server:local
+Pull=never
+Pod=praimate.pod
+User=10001:10001
+EnvironmentFile=%h/.local/share/praimate-deploy/.env
+Environment=PRAIMATE_DB_PASSWORD_FILE=/run/secrets/db_password
+Secret=praimate-db-password,target=db_password,uid=10001,gid=10001,mode=0600
+Volume=%h/.local/share/praimate-deploy/data:/data:Z
+Volume=%h/.local/share/praimate-deploy/workspace:/workspace:Z
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

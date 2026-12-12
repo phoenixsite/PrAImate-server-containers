@@ -1,0 +1,38 @@
+services:
+  praimate-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PRAIMATE_VERSION: ${PRAIMATE_VERSION:-1.3.16}
+        PRAIMATE_CLI_PACKAGES: ${PRAIMATE_CLI_PACKAGES:-}
+    image: localhost/praimate-server:local
+    restart: unless-stopped
+    user: "${PRAIMATE_UID:-10001}:${PRAIMATE_GID:-10001}"
+    environment:
+      PRAIMATE_REMOTE_ORIGINS: ${PRAIMATE_REMOTE_ORIGINS:-${PRAIMATE_PUBLIC_ORIGIN:?define PRAIMATE_REMOTE_ORIGINS}}
+      PRAIMATE_DB_PASSWORD_FILE: /run/secrets/db_password
+      PRAIMATE_INITIALIZE_DB: ${PRAIMATE_INITIALIZE_DB:-0}
+      PRAIMATE_PAIR: ${PRAIMATE_PAIR:-0}
+    secrets:
+      - db_password
+    volumes:
+      - ./data:/data:Z
+      - ./workspace:/workspace:Z
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    user: "${PRAIMATE_UID:-10001}:${PRAIMATE_GID:-10001}"
+    command: tunnel --no-autoupdate run --token-file /run/secrets/cf_token
+    network_mode: "service:praimate-server"
+    secrets:
+      - cf_token
+    depends_on:
+      - praimate-server
+
+secrets:
+  db_password:
+    file: ./secrets/db_password
+  cf_token:
+    file: ./secrets/cf_token

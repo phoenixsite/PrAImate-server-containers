@@ -1,0 +1,9 @@
+# Local deployment configuration
+/.env
+/.env.*
+!/.env.example
+
+# Local credentials and persistent container data
+/secrets/
+/data/
+/workspace/

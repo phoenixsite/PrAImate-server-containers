@@ -1,0 +1,17 @@
+[Unit]
+Description=Conector de Cloudflare Tunnel para PrAImate
+Wants=praimate-server.service
+After=praimate-server.service
+
+[Container]
+Image=docker.io/cloudflare/cloudflared:latest
+Pod=praimate.pod
+User=65532:65532
+Exec=tunnel --no-autoupdate run --token-file /run/secrets/cf_token
+Secret=praimate-cf-token,target=cf_token,uid=65532,gid=65532,mode=0600
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
